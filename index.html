@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#060912">
+    <meta name="description" content="Организация противодействия вредоносным программам: классификация угроз, эшелонированная защита, EDR/Sandbox, регламенты ИБ и реагирование на инциденты.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🛡️%3C/text%3E%3C/svg%3E">
+    <title>Организация противодействия вредоносным программам</title>
+</head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+<body>
+    <div class="reveal">
+        <div class="slides">
+            <!-- 01. ТИТУЛЬНЫЙ -->
+            <section id="hero" data-chapter="intro" class="slide-hero">
+                <div class="hero-glow"></div>
+                <div class="eyebrow-pill">ИНФОРМАЦИОННАЯ БЕЗОПАСНОСТЬ · 2026</div>
+                <h1>
+                    Организация противодействия<br>
+                    <span class="text-gradient">вредоносным программам</span>
+                </h1>
+                <p class="hero-desc">
+                    Системная архитектура защиты инфраструктуры: от профилактики и эшелонированных
+                    барьеров до поведенческого анализа и реагирования на инциденты
+                </p>
+                <div class="chip-row">
+                    <span class="chip">MALWARE DEFENSE</span>
+                    <span class="chip">ENDPOINT &amp; EDR</span>
+                    <span class="chip">ZERO TRUST</span>
+                    <span class="chip">INCIDENT RESPONSE</span>
+                </div>
+                <p class="hint">← → листай · M звук · T таймер · O обзор слайдов</p>
+                <aside class="notes">
+                    Приветствие. Тема доклада — «Организация противодействия вредоносным программам». Разберём, почему одного антивируса сегодня недостаточно и как построить целостный технический и организационный контур обороны.
+                </aside>
+            </section>
+
+            <!-- 01b. ПЛАН -->
+            <section id="agenda" data-chapter="intro">
+                <div class="slide-header">
+                    <span class="section-num">ПЛАН</span>
+                    <h2>Структура презентации</h2>
+                    <p class="lead">Четыре тематических блока: от анатомии угроз до практики реагирования. Нажми на раздел для перехода.</p>
+                </div>
+                <div class="agenda">
+                    <a class="agenda-item" href="#/essence" data-goto="essence"><span class="sum-idx">01</span><span>СУЩНОСТЬ ВПО</span></a>
+                    <a class="agenda-item" href="#/chain" data-goto="chain"><span class="sum-idx">02</span><span>ЦЕПОЧКА АТАКИ</span></a>
+                    <a class="agenda-item" href="#/vectors" data-goto="vectors"><span class="sum-idx">03</span><span>КАНАЛЫ ЗАРАЖЕНИЯ</span></a>
+                    <a class="agenda-item" href="#/cases" data-goto="cases"><span class="sum-idx">04</span><span>МАСШТАБ И КЕЙСЫ</span></a>
+                    <a class="agenda-item" href="#/risk" data-goto="risk"><span class="sum-idx">05</span><span>КАЛЬКУЛЯТОР РИСКА</span></a>
+                    <a class="agenda-item" href="#/model" data-goto="model"><span class="sum-idx">06</span><span>МОДЕЛЬ ЗАЩИТЫ</span></a>
+                    <a class="agenda-item" href="#/echelons" data-goto="echelons"><span class="sum-idx">07</span><span>ЭШЕЛОНЫ ЗАЩИТЫ</span></a>
+                    <a class="agenda-item" href="#/detection" data-goto="detection"><span class="sum-idx">08</span><span>ТЕХСРЕДСТВА</span></a>
+                    <a class="agenda-item" href="#/network" data-goto="network"><span class="sum-idx">09</span><span>СЕТЕВЫЕ МЕРЫ</span></a>
+                    <a class="agenda-item" href="#/policy" data-goto="policy"><span class="sum-idx">10</span><span>РЕГЛАМЕНТЫ И БЭКАПЫ</span></a>
+                    <a class="agenda-item" href="#/people" data-goto="people"><span class="sum-idx">11</span><span>ЧЕЛОВЕЧЕСКИЙ ФАКТОР</span></a>
+                    <a class="agenda-item" href="#/roadmap" data-goto="roadmap"><span class="sum-idx">12</span><span>КОНТУР ОРГАНИЗАЦИИ</span></a>
+                    <a class="agenda-item" href="#/response" data-goto="response"><span class="sum-idx">13</span><span>РЕАГИРОВАНИЕ (IR)</span></a>
+                    <a class="agenda-item" href="#/hygiene" data-goto="hygiene"><span class="sum-idx">14</span><span>КИБЕРГИГИЕНА</span></a>
+                    <a class="agenda-item" href="#/summary" data-goto="summary"><span class="sum-idx">15</span><span>ВЫВОДЫ</span></a>
+                    <a class="agenda-item" href="#/quiz" data-goto="quiz"><span class="sum-idx">16</span><span>КВИЗ</span></a>
+                    <a class="agenda-item" href="#/sources" data-goto="sources"><span class="sum-idx">17</span><span>ИСТОЧНИКИ</span></a>
+                    <a class="agenda-item" href="#/end" data-goto="end"><span class="sum-idx">18</span><span>ВОПРОСЫ</span></a>
+                </div>
+                <aside class="notes">Навигационный слайд. Позволяет быстро перейти к нужному разделу во время дискуссии или ответа на вопросы аудитории.</aside>
+            </section>
+
+            <!-- 02. СУЩНОСТЬ ВПО -->
+            <section id="essence" data-chapter="threat">
+                <div class="slide-header">
+                    <span class="section-num">01 / СУЩНОСТЬ ВПО</span>
+                    <h2>Классификация и задачи вредоносного ПО</h2>
+                    <p class="lead">Современное ВПО строится по модульному принципу: разные семейства решают последовательные задачи внутри инфраструктуры.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card fragment fade-up">
+                        <div class="card-top">
+                            <span class="card-badge">01</span>
+                            <span class="card-code">RANSOMWARE &amp; WIPERS</span>
+                        </div>
+                        <h3>Блокирование и уничтожение</h3>
+                        <p>Шифровальщики парализуют критичные сервисы ради выкупа с двойным шантажом, а вайперы необратимо стирают разделы и загрузочные записи.</p>
+                        <div class="attack-pill">Цель: остановка бизнеса и саботаж</div>
+                    </article>
+                    <article class="glass-card fragment fade-up">
+                        <div class="card-top">
+                            <span class="card-badge">02</span>
+                            <span class="card-code">STEALERS &amp; RAT</span>
+                        </div>
+                        <h3>Скрытый сбор и шпионаж</h3>
+                        <p>Инфостилеры, кейлоггеры и трояны удалённого доступа похищают учётные записи, сессионные куки, токены облачных API и закрытые ключи.</p>
+                        <div class="attack-pill">Цель: компрометация доступа и утечка</div>
+                    </article>
+                    <article class="glass-card fragment fade-up">
+                        <div class="card-top">
+                            <span class="card-badge">03</span>
+                            <span class="card-code">LOADERS &amp; BOTNETS</span>
+                        </div>
+                        <h3>Закрепление и плацдарм</h3>
+                        <p>Дропперы, загрузчики и модульные боты закрепляются в системе, обходят базовую защиту и подгружают основную полезную нагрузку по команде.</p>
+                        <div class="attack-pill">Цель: плацдарм для развития атаки</div>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Важно подчеркнуть эволюцию угроз: сегодня редко встречается «одиночный вирус». Типовой сценарий — загрузчик доставляет стилер, учётные данные продаются брокеру доступа, а затем оператор разворачивает шифровальщик.
+                </aside>
+            </section>
+
+            <!-- 03. ЦЕПОЧКА АТАКИ -->
+            <section id="chain" data-chapter="threat">
+                <div class="slide-header">
+                    <span class="section-num">02 / ЦЕПОЧКА АТАКИ</span>
+                    <h2>Жизненный цикл заражения и точки разрыва</h2>
+                    <p class="lead">Опираясь на модели Cyber Kill Chain и MITRE ATT&amp;CK, защитники перехватывают атаку до финального воздействия.</p>
+                </div>
+                <div class="killchain-flow" aria-hidden="true">
+                    <span class="kc-node">1. Доставка</span>
+                    <span class="kc-line"></span>
+                    <span class="kc-node">2. Закрепление</span>
+                    <span class="kc-line"></span>
+                    <span class="kc-node">3. Разведка и C2</span>
+                    <span class="kc-line"></span>
+                    <span class="kc-node kc-danger">4. Ущерб</span>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-blue fragment">
+                        <div class="cia-letter">I</div>
+                        <h3>Доставка и запуск</h3>
+                        <div class="ru-sub">Delivery &amp; Execution</div>
+                        <p>Проникновение через вложение, ссылку или уязвимость; выполнение кода через PowerShell, WMI, макросы или инъекцию в память.</p>
+                        <div class="attack-pill">Разрыв: Mail Gateway, IPS, AMSI/EDR</div>
+                    </article>
+                    <article class="glass-card accent-purple fragment">
+                        <div class="cia-letter">II</div>
+                        <h3>Закрепление и продвижение</h3>
+                        <div class="ru-sub">Persistence &amp; Lateral Movement</div>
+                        <p>Создание служб и задач планировщика, дамп учётных данных из памяти (LSASS) и переход на соседние узлы и контроллеры домена.</p>
+                        <div class="attack-pill">Разрыв: Least Privilege, сегментация</div>
+                    </article>
+                    <article class="glass-card accent-cyan fragment">
+                        <div class="cia-letter">III</div>
+                        <h3>Управление и воздействие</h3>
+                        <div class="ru-sub">Command &amp; Control + Impact</div>
+                        <p>Скрытый обмен с C2-сервером по HTTPS/DNS-туннелям, скрытая выгрузка баз и массовое шифрование или удаление резервных копий.</p>
+                        <div class="attack-pill">Разрыв: DNS-фильтр, DLP, immutable-бэкапы</div>
+                    </article>
+                </div>
+                <div class="bottom-banner fragment">
+                    Главный принцип обороны: <strong>чем раньше разорвана цепочка атаки, тем ниже стоимость инцидента</strong> — на этапе доставки ущерб близок к нулю.
+                </div>
+                <aside class="notes">
+                    Показываем связь между действиями атакующего и контрмерами: на каждом шаге есть конкретный технический барьер.
+                </aside>
+            </section>
+
+            <!-- 04. КАНАЛЫ ЗАРАЖЕНИЯ -->
+            <section id="vectors" data-chapter="threat">
+                <div class="slide-header">
+                    <span class="section-num">03 / КАНАЛЫ ЗАРАЖЕНИЯ</span>
+                    <h2>Основные векторы проникновения ВПО</h2>
+                    <p class="lead">Четыре ключевых канала, через которые вредоносный код попадает в корпоративный и пользовательский контур.</p>
+                </div>
+                <div class="grid-2">
+                    <article class="glass-card fragment">
+                        <span class="mono-tag">01 · PHISHING &amp; SOCIAL ENGINEERING</span>
+                        <h3>Электронная почта и мессенджеры</h3>
+                        <ul class="clean-list">
+                            <li><strong>Вредоносные вложения:</strong> запароленные архивы, ISO/LNK-ярлыки, документы с макросами, замаскированные под счета и акты.</li>
+                            <li><strong>Фишинговые ссылки:</strong> загрузка дропперов с легитимных облачных хранилищ и подмена страниц корпоративного входа.</li>
+                        </ul>
+                    </article>
+                    <article class="glass-card fragment">
+                        <span class="mono-tag">02 · PERIMETER &amp; VULNERABILITIES</span>
+                        <h3>Уязвимости периметра и сервисов</h3>
+                        <ul class="clean-list">
+                            <li><strong>Необновлённые сервисы:</strong> эксплуатация критических брешей в VPN-шлюзах, почтовых серверах и публичных веб-приложениях.</li>
+                            <li><strong>Скомпрометированные учётки:</strong> вход по RDP или VPN по утекшим паролям и токенам при отсутствии MFA.</li>
+                        </ul>
+                    </article>
+                    <article class="glass-card fragment">
+                        <span class="mono-tag">03 · SUPPLY CHAIN</span>
+                        <h3>Компрометация цепочки поставок</h3>
+                        <ul class="clean-list">
+                            <li><strong>Заражённые обновления:</strong> внедрение бэкдора в подписанный дистрибутив вендора или open-source пакет.</li>
+                            <li><strong>Доверенные подрядчики:</strong> проникновение через сервисные туннели интеграторов и поставщиков ИТ-услуг.</li>
+                        </ul>
+                    </article>
+                    <article class="glass-card fragment">
+                        <span class="mono-tag">04 · REMOVABLE MEDIA &amp; SHADOW IT</span>
+                        <h3>Съёмные носители и нелегальное ПО</h3>
+                        <ul class="clean-list">
+                            <li><strong>USB-носители:</strong> занос ВПО в изолированные сегменты и технологические сети через внешние накопители.</li>
+                            <li><strong>Нелицензионный софт:</strong> установка взломанных программ и «активаторов», содержащих встроенные стилеры и трояны.</li>
+                        </ul>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Каждый вектор требует своего класса защиты: почтовый шлюз не закроет уязвимый RDP на периметре, а межсетевой экран не остановит флешку внутри офиса.
+                </aside>
+            </section>
+
+            <!-- 04b. МАСШТАБ И КЕЙСЫ -->
+            <section id="cases" data-chapter="threat">
+                <div class="slide-header">
+                    <span class="section-num">04 / МАСШТАБ И КЕЙСЫ</span>
+                    <h2>Почему точечных мер уже недостаточно</h2>
+                    <p class="lead">Характерные ориентиры громких инцидентов, изменивших подходы к защите от вредоносного ПО.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-blue fragment">
+                        <span class="mono-tag">ЭПИДЕМИЯ · WANNACRY, 2017</span>
+                        <h3>Лавинное распространение</h3>
+                        <p>Эксплуатация сетевой уязвимости SMB позволила червю-шифровальщику за считаные часы поразить свыше <strong class="count">200</strong> тыс. систем в <strong class="count">150</strong> странах.</p>
+                        <div class="attack-pill">Урок: жесткий SLA на критические патчи</div>
+                    </article>
+                    <article class="glass-card accent-cyan fragment">
+                        <span class="mono-tag">ЦЕЛЕВАЯ АТАКА · RANSOMWARE</span>
+                        <h3>Окно скрытого присутствия</h3>
+                        <p>В целевых атаках злоумышленники нередко находятся внутри сети до <strong class="count">14</strong> и более дней, повышая права и выводя из строя бэкапы.</p>
+                        <div class="attack-pill">Урок: нужен поведенческий EDR и SIEM</div>
+                    </article>
+                    <article class="glass-card accent-purple fragment">
+                        <span class="mono-tag">ЦЕПОЧКА ПОСТАВОК · SOLARWINDS, 2020</span>
+                        <h3>Атака через доверенное ПО</h3>
+                        <p>Внедрение вредоносного кода в штатное обновление платформы мониторинга затронуло около <strong class="count">18</strong> тыс. организаций по всему миру.</p>
+                        <div class="attack-pill">Урок: контроль аномалий и Zero Trust</div>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Между первичным заражением и финальным ударом есть временной зазор. Задача системы защиты — обнаружить аномальную активность именно в это окно.
+                </aside>
+            </section>
+
+            <!-- 05b. КАЛЬКУЛЯТОР -->
+            <section id="risk" data-chapter="threat">
+                <div class="slide-header">
+                    <span class="section-num">05 / КАЛЬКУЛЯТОР РИСКА</span>
+                    <h2>Оцени риск заражения инфраструктуры</h2>
+                    <p class="lead">Индекс риска = вероятность проникновения ВПО × критичность последствий для организации.</p>
+                </div>
+                <div class="calc" data-prevent-swipe>
+                    <div class="glass-card calc-controls">
+                        <label>Вероятность проникновения (поверхность атаки): <b id="r-p-val">3</b> / 5
+                            <input type="range" id="r-p" min="1" max="5" value="3">
+                        </label>
+                        <label>Критичность активов и масштаб последствий: <b id="r-i-val">3</b> / 5
+                            <input type="range" id="r-i" min="1" max="5" value="3">
+                        </label>
+                        <div class="preset-row">
+                            <button type="button" class="preset" data-p="5" data-i="5">Открытый RDP + нет бэкапов</button>
+                            <button type="button" class="preset" data-p="2" data-i="5">Защищённый критичный сегмент</button>
+                            <button type="button" class="preset" data-p="2" data-i="1">Изолированный тестовый стенд</button>
+                        </div>
+                    </div>
+                    <div class="glass-card calc-result lvl-mid">
+                        <div class="risk-score" id="r-score">9</div>
+                        <div class="risk-level" id="r-level">Средний</div>
+                        <div class="risk-meter"><i id="r-meter"></i></div>
+                        <p id="r-strat"></p>
+                    </div>
+                </div>
+                <aside class="notes">Интерактивный блок: показываем, как снижение поверхности атаки (вероятности) переводит критичный актив из красной зоны в управляемую.</aside>
+            </section>
+
+            <!-- 05. МОДЕЛЬ ЗАЩИТЫ -->
+            <section id="model" data-chapter="defense">
+                <div class="slide-header">
+                    <span class="section-num">06 / МОДЕЛЬ ЗАЩИТЫ</span>
+                    <h2>Формула киберустойчивости организации</h2>
+                    <p class="lead">Переходим от анализа угроз к архитектуре обороны: защита работает только как связка трёх контуров.</p>
+                </div>
+                <div class="risk-chain">
+                    <div class="chain-node">
+                        <strong>Профилактика</strong>
+                        <span>Патчи, права, фильтрация</span>
+                    </div>
+                    <div class="chain-op">+</div>
+                    <div class="chain-node">
+                        <strong>Обнаружение</strong>
+                        <span>EDR, SIEM, песочница</span>
+                    </div>
+                    <div class="chain-op">+</div>
+                    <div class="chain-node">
+                        <strong>Реагирование</strong>
+                        <span>Изоляция, план IR, бэкапы</span>
+                    </div>
+                </div>
+                <div class="formula-bar fragment">
+                    <span>УСТОЙЧИВОСТЬ К ВПО</span> = <strong>ТЕХНОЛОГИИ</strong> × <strong>ПРОЦЕССЫ И ЛЮДИ</strong>
+                </div>
+                <div class="grid-4 fragment">
+                    <div class="mini-card accent-blue">
+                        <h4>Снижение поверхности</h4>
+                        <p>Закрытие лишних портов, отключение устаревших протоколов и макросов.</p>
+                    </div>
+                    <div class="mini-card accent-purple">
+                        <h4>Сквозная видимость</h4>
+                        <p>Сбор телеметрии с рабочих станций, серверов и сети в единый центр.</p>
+                    </div>
+                    <div class="mini-card accent-cyan">
+                        <h4>Скорость реакции (MTTR)</h4>
+                        <p>Оперативная сетевая изоляция заражённого хоста до развития атаки.</p>
+                    </div>
+                    <div class="mini-card accent-pink">
+                        <h4>Непрерывность работы</h4>
+                        <p>Проверяемые автономные бэкапы и план аварийного восстановления (DRP).</p>
+                    </div>
+                </div>
+                <aside class="notes">
+                    Даже дорогие средства защиты не спасут, если события не анализируются, а обновления устанавливаются раз в полгода.
+                </aside>
+            </section>
+
+            <!-- 04c. ЭШЕЛОНЫ ЗАЩИТЫ -->
+            <section id="echelons" data-chapter="defense">
+                <div class="slide-header">
+                    <span class="section-num">07 / ЭШЕЛОНЫ ЗАЩИТЫ</span>
+                    <h2>Принцип глубокоэшелонированной обороны</h2>
+                    <p class="lead">Каждый следующий рубеж страхует предыдущий на случай пропуска новой или замаскированной угрозы.</p>
+                </div>
+                <div class="defense-rings" aria-hidden="true">
+                    <span class="ring-pill">01 · Периметр (NGFW / Mail / Web)</span>
+                    <span class="ring-arrow">→</span>
+                    <span class="ring-pill">02 · Сеть (VLAN / Zero Trust)</span>
+                    <span class="ring-arrow">→</span>
+                    <span class="ring-pill">03 · Хост (EPP / EDR)</span>
+                    <span class="ring-arrow">→</span>
+                    <span class="ring-pill ring-core">04 · Данные и бэкапы</span>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-blue fragment">
+                        <span class="mono-tag">ЭШЕЛОН 01 · ПЕРИМЕТР И СЕТЬ</span>
+                        <h3>Внешний фильтр</h3>
+                        <p>Межсетевые экраны NGFW, почтовые шлюзы, веб-прокси и системы IPS отсекают массовые угрозы, фишинг и известный вредоносный трафик на входе.</p>
+                    </article>
+                    <article class="glass-card accent-purple fragment">
+                        <span class="mono-tag">ЭШЕЛОН 02 · КОНЕЧНЫЕ ТОЧКИ</span>
+                        <h3>Защита рабочих мест и серверов</h3>
+                        <p>Агенты EPP/EDR контролируют дерево процессов, системные вызовы, реестр и память, блокируя подозрительную активность в реальном времени.</p>
+                    </article>
+                    <article class="glass-card accent-cyan fragment">
+                        <span class="mono-tag">ЭШЕЛОН 03 · ДАННЫЕ И РЕЗЕРВЫ</span>
+                        <h3>Гарантия восстановления</h3>
+                        <p>Строгое разграничение доступа, шифрование критичных баз и неизменяемые (immutable) резервные копии лишают вымогателей рычага давления.</p>
+                    </article>
+                </div>
+                <div class="bottom-banner fragment">
+                    <strong>Defense in Depth:</strong> безопасность строится не на одном «непробиваемом» барьере, а на цепочке независимых проверок.
+                </div>
+                <aside class="notes">
+                    Принцип глубокоэшелонированной обороны: даже если пользователь открыл фишинговое письмо, сработает EDR; если и он обойдён — сработает сетевая изоляция и сохранятся бэкапы.
+                </aside>
+            </section>
+
+            <!-- 04d. ТЕХСРЕДСТВА -->
+            <section id="detection" data-chapter="defense">
+                <div class="slide-header">
+                    <span class="section-num">08 / ТЕХСРЕДСТВА</span>
+                    <h2>Технологии обнаружения вредоносного кода</h2>
+                    <p class="lead">Комбинация статического анализа, поведенческой телеметрии и изолированной среды исполнения.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-blue fragment">
+                        <span class="mono-tag">СТАТИКА · EPP / AV</span>
+                        <h3>Сигнатуры и эвристика</h3>
+                        <p>Быстрое отсечение известных семейств по хешам и сигнатурам, а также статический анализ энтропии, заголовков и обфускации до запуска.</p>
+                    </article>
+                    <article class="glass-card accent-purple fragment">
+                        <span class="mono-tag">ПОВЕДЕНИЕ · EDR / XDR</span>
+                        <h3>Поведенческий контроль</h3>
+                        <p>Выявление аномальных цепочек (например, Word → PowerShell), доступа к памяти процессов, массового шифрования и подозрительных скриптов (AMSI).</p>
+                    </article>
+                    <article class="glass-card accent-cyan fragment">
+                        <span class="mono-tag">ДИНАМИКА · SANDBOX</span>
+                        <h3>Динамическая песочница</h3>
+                        <p>Автоматический запуск подозрительных вложений и ссылок в изолированной виртуальной среде с анализом сетевых запросов и изменений системы.</p>
+                    </article>
+                </div>
+                <div class="bottom-banner fragment">
+                    <strong>Application Control (AppLocker / WDAC):</strong> политика белых списков разрешает запуск только подписанного и одобренного ПО.
+                </div>
+                <aside class="notes">
+                    Показываем, почему классического сигнатурного антивируса мало: бесфайловые атаки и обфускация требуют поведенческого анализа (EDR) и контроля запуска приложений.
+                </aside>
+            </section>
+
+            <!-- 07. СЕТЕВЫЕ МЕРЫ -->
+            <section id="network" data-chapter="defense">
+                <div class="slide-header">
+                    <span class="section-num">09 / СЕТЕВЫЕ МЕРЫ</span>
+                    <h2>Сдерживание распространения внутри сети</h2>
+                    <p class="lead">Архитектурные ограничения, которые не дают локальному заражению превратиться в аварию всей сети.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-cyan fragment">
+                        <span class="mono-tag">МЕРА 01 · АРХИТЕКТУРА</span>
+                        <h3>Сегментация и микросегментация</h3>
+                        <p>Изоляция пользовательских VLAN, серверных ферм, административного контура и гостевых сетей с явными правилами фильтрации трафика.</p>
+                    </article>
+                    <article class="glass-card accent-blue fragment">
+                        <span class="mono-tag">МЕРА 02 · ПРАВА ДОСТУПА</span>
+                        <h3>Принцип минимальных привилегий</h3>
+                        <p>Повседневная работа без прав локального администратора; использование отдельных привилегированных учётных записей и MFA для администрирования.</p>
+                    </article>
+                    <article class="glass-card accent-purple fragment">
+                        <span class="mono-tag">МЕРА 03 · ВЫХОДНОЙ КОНТРОЛЬ</span>
+                        <h3>Контроль исходящего трафика</h3>
+                        <p>DNS-фильтрация, запрет прямого выхода серверов в интернет, блокировка нелегитимных туннелей и мониторинг аномальной эксфильтрации.</p>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Минимальные привилегии и сегментация резко ограничивают радиус поражения: даже при компрометации одного ПК злоумышленник упирается в закрытые межсегментные порты.
+                </aside>
+            </section>
+
+            <!-- 08. РЕГЛАМЕНТЫ И БЭКАПЫ -->
+            <section id="policy" data-chapter="defense">
+                <div class="slide-header">
+                    <span class="section-num">10 / РЕГЛАМЕНТЫ И БЭКАПЫ</span>
+                    <h2>Организационные стандарты устойчивости</h2>
+                    <p class="lead">Технические средства дают стабильный результат только при опоре на чёткие регламенты и дисциплину.</p>
+                </div>
+                <div class="grid-2">
+                    <article class="glass-card">
+                        <h3>Управление уязвимостями (Patch Management)</h3>
+                        <p>Регламентированные сроки закрытия уязвимостей по уровню критичности (для критических брешей на периметре — в кратчайшие сроки согласно политике ИБ организации).</p>
+                    </article>
+                    <article class="glass-card">
+                        <h3>Правило резервного копирования 3-2-1-1-0</h3>
+                        <p>3 копии данных, 2 разных носителя, 1 копия вне площадки, 1 изолированная или неизменяемая (immutable) копия и 0 ошибок при регулярном тестовом восстановлении.</p>
+                    </article>
+                    <article class="glass-card">
+                        <h3>Контроль съёмных носителей и ПО</h3>
+                        <p>Запрет автозапуска внешних носителей, политика разрешённых USB-устройств и установка программ исключительно из корпоративного репозитория.</p>
+                    </article>
+                    <article class="glass-card">
+                        <h3>Регламент взаимодействия при инцидентах</h3>
+                        <p>Заранее определённые роли и каналы связи между подразделениями ИБ, ИТ-службой, руководством и юридическим отделом при обнаружении заражения.</p>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Особый акцент на правило 3-2-1-1-0: неизменяемый или офлайн-бэкап — главная страховка от шифровальщиков.
+                </aside>
+            </section>
+
+            <!-- 09. ЧЕЛОВЕЧЕСКИЙ ФАКТОР -->
+            <section id="people" data-chapter="defense">
+                <div class="slide-header">
+                    <span class="section-num">11 / ЧЕЛОВЕЧЕСКИЙ ФАКТОР</span>
+                    <h2>Повышение осведомлённости персонала</h2>
+                    <p class="lead">Люди остаются главной мишенью социальной инженерии, но при правильной подготовке становятся частью системы обнаружения.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="glass-card accent-blue">
+                        <span class="mono-tag">ОБУЧЕНИЕ · SECURITY AWARENESS</span>
+                        <h3>Регулярные тренинги</h3>
+                        <p>Практические разборы реальных сценариев фишинга, подмены доменов, фейковых звонков техподдержки и безопасной работы с документами.</p>
+                    </article>
+                    <article class="glass-card accent-purple">
+                        <span class="mono-tag">ПРАКТИКА · КИБЕРУЧЕНИЯ</span>
+                        <h3>Учебные фишинговые рассылки</h3>
+                        <p>Контролируемые тренировки сотрудников с немедленным разбором признаков атаки и формированием устойчивого навыка проверки.</p>
+                    </article>
+                    <article class="glass-card accent-cyan">
+                        <span class="mono-tag">КУЛЬТУРА · РАННИЙ СИГНАЛ</span>
+                        <h3>Кнопка «Сообщить об угрозе»</h3>
+                        <p>Простой канал обращения в службу ИБ без страха наказания: чем раньше сотрудник сообщит об ошибке, тем быстрее изолируют узел.</p>
+                    </article>
+                </div>
+                <aside class="notes">
+                    Важно формировать культуру доверия: если сотрудник боится штрафа за случайный клик, он промолчит, и атака разовьётся до масштаба всей компании.
+                </aside>
+            </section>
+
+            <!-- 06. КОНТУР ОРГАНИЗАЦИИ -->
+            <section id="roadmap" data-chapter="defense">
+                <div class="slide-header">
+                    <span class="section-num">12 / КОНТУР ОРГАНИЗАЦИИ</span>
+                    <h2>Пять уровней зрелости защиты от ВПО</h2>
+                    <p class="lead">Последовательность внедрения мер снизу вверх: от базового учёта активов до круглосуточного мониторинга.</p>
+                </div>
+                <div class="pyramid-stack">
+                    <div class="pyramid-layer fragment">
+                        <span class="layer-id">05 · МОНИТОРИНГ И SOC</span>
+                        <span class="layer-desc">Круглосуточный анализ инцидентов, проактивный поиск угроз (Threat Hunting) и регулярный аудит</span>
+                    </div>
+                    <div class="pyramid-layer fragment">
+                        <span class="layer-id">04 · ТЕХНИЧЕСКИЙ КОНТРОЛЬ</span>
+                        <span class="layer-desc">Внедрение EPP/EDR, почтовых и веб-фильтров, песочниц и контроля съёмных устройств</span>
+                    </div>
+                    <div class="pyramid-layer fragment">
+                        <span class="layer-id">03 · УПРАВЛЕНИЕ ДОСТУПОМ</span>
+                        <span class="layer-desc">Развёртывание MFA, принципа минимальных привилегий и сетевой сегментации</span>
+                    </div>
+                    <div class="pyramid-layer fragment">
+                        <span class="layer-id">02 · РЕГЛАМЕНТЫ И ПАТЧИ</span>
+                        <span class="layer-desc">Утверждение политик ИБ, цикла обновлений ПО и стандартов резервного копирования</span>
+                    </div>
+                    <div class="pyramid-layer fragment">
+                        <span class="layer-id">01 · ИНВЕНТАРИЗАЦИЯ</span>
+                        <span class="layer-desc">Полный учёт серверов, рабочих станций, установленного ПО и критичных информационных активов</span>
+                    </div>
+                </div>
+                <aside class="notes">
+                    Нельзя защитить неучтённый сервер или забытый ноутбук: первый шаг любой программы ИБ — полная инвентаризация активов.
+                </aside>
+            </section>
+
+            <!-- 10. РЕАГИРОВАНИЕ НА ИНЦИДЕНТ -->
+            <section id="response" data-chapter="response">
+                <div class="slide-header">
+                    <span class="section-num">13 / РЕАГИРОВАНИЕ (IR)</span>
+                    <h2>Алгоритм действий при обнаружении ВПО</h2>
+                    <p class="lead">Если атака прорвала профилактические рубежи, скорость и порядок действий определяют масштаб последствий.</p>
+                </div>
+                <div class="ir-timeline">
+                    <div class="ir-step fragment">
+                        <div class="ir-num">01</div>
+                        <h4>Обнаружение</h4>
+                        <p>Фиксация алерта EDR, сетевой аномалии или обращения пользователя.</p>
+                    </div>
+                    <div class="ir-step fragment">
+                        <div class="ir-num">02</div>
+                        <h4>Изоляция (Containment)</h4>
+                        <p>Сетевая изоляция заражённого узла без сброса питания для сохранения RAM.</p>
+                    </div>
+                    <div class="ir-step fragment">
+                        <div class="ir-num">03</div>
+                        <h4>Анализ и следы</h4>
+                        <p>Сбор дампа памяти, логов и индикаторов компрометации (IoC), поиск затронутых хостов.</p>
+                    </div>
+                    <div class="ir-step fragment">
+                        <div class="ir-num">04</div>
+                        <h4>Очистка (Eradication)</h4>
+                        <p>Удаление ВПО, отзыв сессий и токенов, сброс паролей и закрытие точки входа.</p>
+                    </div>
+                    <div class="ir-step fragment">
+                        <div class="ir-num">05</div>
+                        <h4>Восстановление</h4>
+                        <p>Переустановка из доверенного образа, возврат из бэкапа и разбор уроков инцидента.</p>
+                    </div>
+                </div>
+                <aside class="notes">
+                    Алгоритм построен по стандартам NIST SP 800-61 и 800-83. Критически важно не просто удалить файл вируса, а найти исходную уязвимость и отозвать скомпрометированные токены.
+                </aside>
+            </section>
+
+            <!-- 10b. КИБЕРГИГИЕНА -->
+            <section id="hygiene" data-chapter="wrap">
+                <div class="slide-header">
+                    <span class="section-num">14 / КИБЕРГИГИЕНА</span>
+                    <h2>Четыре базовых правила защиты от ВПО</h2>
+                    <p class="lead">Практический чек-лист, который закрывает подавляющее большинство бытовых и рабочих угроз.</p>
+                </div>
+                <div class="grid-4">
+                    <article class="glass-card accent-blue fragment">
+                        <span class="mono-tag">01 · ОБНОВЛЕНИЯ</span>
+                        <h3>Обновляй систему вовремя</h3>
+                        <p>Включай своевременное обновление ОС, браузеров и офисных пакетов для закрытия известных уязвимостей.</p>
+                    </article>
+                    <article class="glass-card accent-purple fragment">
+                        <span class="mono-tag">02 · ИСТОЧНИКИ</span>
+                        <h3>Только доверенное ПО</h3>
+                        <p>Устанавливай программы и пакеты только с официальных площадок и репозиториев, проверяя цифровые подписи.</p>
+                    </article>
+                    <article class="glass-card accent-cyan fragment">
+                        <span class="mono-tag">03 · ПРИВИЛЕГИИ</span>
+                        <h3>Работай без прав админа</h3>
+                        <p>Используй обычную учётную запись для ежедневных задач и защищай ключевые аккаунты с помощью MFA.</p>
+                    </article>
+                    <article class="glass-card accent-pink fragment">
+                        <span class="mono-tag">04 · БЭКАПЫ</span>
+                        <h3>Храни автономные копии</h3>
+                        <p>Регулярно делай резервные копии важных данных на отключённый носитель или в защищённое хранилище.</p>
+                    </article>
+                </div>
+                <aside class="notes">Краткая памятка, которую каждый слушатель может применить сразу после доклада.</aside>
+            </section>
+
+            <!-- 11. ВЫВОДЫ -->
+            <section id="summary" data-chapter="wrap">
+                <div class="slide-header">
+                    <span class="section-num">15 / ВЫВОДЫ</span>
+                    <h2>Ключевые итоги противодействия ВПО</h2>
+                </div>
+                <div class="summary-stack">
+                    <div class="summary-item fragment">
+                        <span class="sum-idx">01</span>
+                        <div>
+                            <strong>Системность важнее одного инструмента:</strong> надёжная защита строится на сочетании сетевой фильтрации, EDR, контроля доступа и резервного копирования.
+                        </div>
+                    </div>
+                    <div class="summary-item fragment">
+                        <span class="sum-idx">02</span>
+                        <div>
+                            <strong>Профилактика снижает масштаб рисков:</strong> своевременные патчи, принцип минимальных привилегий и MFA закрывают большинство типовых векторов атак.
+                        </div>
+                    </div>
+                    <div class="summary-item fragment">
+                        <span class="sum-idx">03</span>
+                        <div>
+                            <strong>Готовность к инциденту определяет исход:</strong> отработанный план реагирования и изолированные бэкапы позволяют восстановить работу без уступок вымогателям.
+                        </div>
+                    </div>
+                    <div class="summary-item fragment">
+                        <span class="sum-idx">04</span>
+                        <div>
+                            <strong>Люди и процессы усиливают технологии:</strong> регулярное обучение персонала и быстрая передача сигналов об аномалиях превращают защиту в единый контур.
+                        </div>
+                    </div>
+                </div>
+                <aside class="notes">
+                    Резюме четырёх главных тезисов выступления перед интерактивным мини-тестом.
+                </aside>
+            </section>
+
+            <!-- 11a. КВИЗ -->
+            <section id="quiz" data-chapter="wrap">
+                <div class="slide-header">
+                    <span class="section-num">16 / КВИЗ</span>
+                    <h2>Проверь себя</h2>
+                    <p class="lead">Четыре практических вопроса по ключевым механизмам защиты и реагирования.</p>
+                </div>
+                <div class="glass-card quiz" id="quiz-app" data-prevent-swipe></div>
+                <aside class="notes">Интерактивный тест из 4 вопросов для закрепления материала аудиторией.</aside>
+            </section>
+
+            <!-- 11b. ИСТОЧНИКИ -->
+            <section id="sources" data-chapter="wrap">
+                <div class="slide-header">
+                    <span class="section-num">17 / ИСТОЧНИКИ</span>
+                    <h2>Нормативная и методическая база</h2>
+                </div>
+                <article class="glass-card single-card">
+                    <ul class="clean-list">
+                        <li><strong>NIST SP 800-83</strong> — Guide to Malware Incident Prevention and Handling for Desktops and Laptops.</li>
+                        <li><strong>NIST SP 800-61</strong> — Computer Security Incident Handling Guide (руководство по реагированию на инциденты).</li>
+                        <li><strong>Lockheed Martin Cyber Kill Chain</strong> — модель этапов целевой атаки, используемая при анализе жизненного цикла угроз.</li>
+                        <li><strong>MITRE ATT&amp;CK Enterprise Matrix</strong> — база знаний тактик и техник вредоносного ПО и методов противодействия.</li>
+                        <li><strong>ISO/IEC 27001 и ISO/IEC 27002</strong> — международные стандарты управления информационной безопасностью и мер контроля.</li>
+                        <li><strong>CIS Critical Security Controls (v8)</strong> — практические меры защиты конечных точек, контроля ПО и резервного копирования.</li>
+                        <li><strong>Методические документы регуляторов в сфере ИБ и защиты КИИ</strong> — требования к антивирусной защите и реагированию на компьютерные инциденты.</li>
+                    </ul>
+                </article>
+                <aside class="notes">Опорные стандарты и фреймворки, на которых основаны рекомендации презентации.</aside>
+            </section>
+
+            <!-- 12. ФИНАЛЬНЫЙ СЛАЙД -->
+            <section id="end" data-chapter="wrap" class="slide-hero">
+                <div class="hero-glow"></div>
+                <div class="eyebrow-pill">MALWARE DEFENSE &amp; CYBER RESILIENCE</div>
+                <h1>
+                    Спасибо за<br>
+                    <span class="text-gradient">внимание!</span>
+                </h1>
+                <p class="hero-desc">
+                    Эшелонированная защита, дисциплина обновлений и готовность к реагированию — основа киберустойчивости.
+                </p>
+                <div class="chip-row">
+                    <span class="chip">ВОПРОСЫ</span>
+                    <span class="chip">ОБСУЖДЕНИЕ</span>
+                </div>
+                <aside class="notes">
+                    Завершение выступления. Переход к вопросам и обсуждению.
+                </aside>
+            </section>
+        </div>
+    </div>
+
+    <script type="module" src="./js/logic.js"></script>
+</body>
+</html>
